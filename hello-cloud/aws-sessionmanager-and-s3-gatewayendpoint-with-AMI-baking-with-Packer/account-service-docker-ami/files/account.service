@@ -1,0 +1,16 @@
+
+[Unit]
+Description=Fake Service Account
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/docker rm -f account
+ExecStart=/usr/bin/docker run --name account --rm -p 9091:9091 --env-file=/etc/account/account.env nicholasjackson/fake-service:vm-v0.26.2
+ExecStop=/usr/bin/docker stop -t 10 account
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
