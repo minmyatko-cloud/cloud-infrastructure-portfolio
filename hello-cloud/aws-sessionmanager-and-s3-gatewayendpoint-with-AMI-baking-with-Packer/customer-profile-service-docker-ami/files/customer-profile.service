@@ -1,0 +1,15 @@
+[Unit]
+Description=Fake Service Customer-Profile
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/docker rm -f customer-profile
+ExecStart=/usr/bin/docker run --name customer-profile --rm -p 9090:9090 --env-file=/etc/customer-profile/customer-profile.env nicholasjackson/fake-service:vm-v0.26.2
+ExecStop=/usr/bin/docker stop -t 10 customer-profile
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

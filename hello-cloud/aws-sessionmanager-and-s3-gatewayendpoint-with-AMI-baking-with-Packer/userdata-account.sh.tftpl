@@ -1,0 +1,42 @@
+#!/bin/bash
+
+exec > /var/log/user-data.log 2>&1
+
+echo "$(date): Starting user data..."
+
+# Configure upstream environment
+mkdir -p /etc/account
+
+cat > /etc/account/account.env <<EOF
+NAME=account
+LISTEN_ADDR=0.0.0.0:9091
+UPSTREAM_URIS=${upstream_uri}
+MESSAGE=Account Service
+EOF
+
+# Restart service to load updated environment variables
+systemctl enable account
+systemctl restart account
+
+# Download SSM Agent from S3
+cd /tmp
+
+echo "$(date): Downloading SSM Agent..."
+
+wget -v \
+  https://s3.ap-southeast-1.amazonaws.com/amazon-ssm-ap-southeast-1/latest/debian_amd64/amazon-ssm-agent.deb \
+  -O amazon-ssm-agent.deb
+
+if [ $? -ne 0 ]; then
+  echo "Failed to download SSM Agent"
+  exit 1
+fi
+
+# Install SSM Agent
+dpkg -i amazon-ssm-agent.deb
+
+# Enable and start SSM Agent
+systemctl enable amazon-ssm-agent
+systemctl start amazon-ssm-agent
+
+echo "$(date): SSM Agent installation completed"

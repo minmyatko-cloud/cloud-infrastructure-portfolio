@@ -1,0 +1,37 @@
+#!/bin/bash
+set -e
+
+exec > /var/log/user-data.log 2>&1
+
+echo "$(date): Starting Statement user data..."
+
+# Configure Statement service environment
+mkdir -p /etc/statement
+
+cat > /etc/statement/statement.env <<'EOF'
+NAME=statement
+LISTEN_ADDR=0.0.0.0:9092
+MESSAGE=Statement Service
+EOF
+
+# Download SSM Agent
+cd /tmp
+
+echo "$(date): Downloading SSM Agent..."
+
+wget -v \
+  https://s3.ap-southeast-1.amazonaws.com/amazon-ssm-ap-southeast-1/latest/debian_amd64/amazon-ssm-agent.deb \
+  -O amazon-ssm-agent.deb
+
+# Install SSM Agent
+dpkg -i amazon-ssm-agent.deb
+
+# Enable and start SSM Agent
+systemctl enable amazon-ssm-agent
+systemctl restart amazon-ssm-agent
+
+# Enable and restart Statement service
+systemctl enable statement
+systemctl restart statement
+
+echo "$(date): User data completed successfully"
